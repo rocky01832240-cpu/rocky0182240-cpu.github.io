@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-App Dollar & Coin Exchange</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #007bff;
+            --success: #28a745;
+            --dark: #222;
+            --light: #f8f9fa;
+            --whatsapp-color: #25d366;
+            --danger: #dc3545;
+            --notice-bg: #fff3cd;
+            --notice-border: #ffeeba;
+            --purple: #6f42c1;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f0f2f5; color: #333; }
+        header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 25px 0; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        header h1 { margin: 0; font-size: 24px; }
+        header p { margin: 5px 0 0; font-size: 14px; opacity: 0.9; }
+        
+        .container { max-width: 800px; margin: 20px auto; padding: 15px; }
+        
+        /* Search Box */
+        .search-container { margin-bottom: 25px; }
+        .search-box { width: 100%; padding: 12px 20px; box-sizing: border-box; border: 2px solid #ddd; border-radius: 30px; font-size: 16px; outline: none; transition: 0.3s; }
+        .search-box:focus { border-color: var(--primary); box-shadow: 0 0 8px rgba(0,123,255,0.2); }
+
+        h2 { border-left: 4px solid var(--primary); padding-left: 10px; font-size: 18px; margin-bottom: 15px; color: #1e3c72; }
+        
+        /* Grid Layout */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .card { background: white; border: 1px solid #e1e4e8; padding: 15px; border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-color: var(--primary); }
+        .card.active { border: 2px solid var(--primary); background-color: #e7f1ff; }
+        .card img { width: 60px; height: 60px; object-fit: cover; border-radius: 50%; margin-bottom: 10px; background: #eee; }
+        .card p { margin: 5px 0 0; font-weight: bold; font-size: 14px; }
+
+        /* Wallet-to-Wallet Grid */
+        .wallet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .wallet-card { background: white; border: 1px solid #e1e4e8; padding: 15px; border-radius: 12px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .wallet-card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-color: var(--purple); }
+        .wallet-card.active { border: 2px solid var(--purple); background-color: #f3f0ff; }
+        .wallet-icon-box { width: 45px; height: 45px; border-radius: 10px; background: #f3f0ff; display: flex; justify-content: center; align-items: center; font-size: 20px; color: var(--purple); }
+        .wallet-info h4 { margin: 0; font-size: 14px; color: #333; }
+        .wallet-info p { margin: 3px 0 0; font-size: 12px; color: #666; }
+
+        /* Dynamic Admin Wallet Display */
+        .admin-account-info { background: #e8f4fd; border: 1px dashed var(--primary); padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none; animation: fadeIn 0.5s ease; }
+        .admin-account-info h4 { margin: 0 0 5px; color: #004085; font-size: 15px; }
+        .admin-account-info .account-no { font-size: 18px; font-weight: bold; color: var(--danger); letter-spacing: 1px; }
+
+        /* BuzzCast Rate Notice Box */
+        .rate-notice-box { display: none; background-color: var(--notice-bg); border: 1px solid var(--notice-border); padding: 15px; border-radius: 10px; margin-bottom: 20px; color: #856404; animation: fadeIn 0.5s ease; }
+        .rate-notice-box h4 { margin: 0 0 10px 0; font-size: 16px; display: flex; align-items: center; gap: 8px; color: #721c24; }
+        .rate-table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; border-radius: 6px; overflow: hidden; }
+        .rate-table th, .rate-table td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; font-size: 14px; }
+        .rate-table th { background-color: #ffe8a1; color: #533f03; }
+        .rate-table td { color: #333; }
+
+        /* Form Styling */
+        .exchange-form { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: none; animation: fadeIn 0.5s ease; margin-bottom: 30px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; }
+        input[type="number"], input[type="text"], select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        
+        /* Live Calculation Box */
+        .live-calc-box { background: #e2f0d9; border: 1px solid #bcd8a7; padding: 12px; border-radius: 8px; margin-top: 10px; font-weight: bold; color: #385723; display: none; }
+
+        /* File Upload Styling */
+        .file-dropzone { border: 2px dashed #bbb; padding: 20px; text-align: center; border-radius: 8px; cursor: pointer; background: #fafafa; transition: 0.3s; }
+        .file-dropzone:hover { border-color: var(--primary); background: #f1f7ff; }
+        .file-dropzone input[type="file"] { display: none; }
+        .file-label { color: #555; cursor: pointer; }
+        .preview-img { max-width: 100%; max-height: 150px; margin-top: 10px; display: none; border-radius: 5px; }
+
+        .submit-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #28a745, #218838); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .submit-btn:hover { background: linear-gradient(135deg, #218838, #1e7e34); }
+        
+        /* Success Message */
+        .success-alert { display: none; background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; text-align: center; margin-top: 20px; font-weight: bold; }
+
+        /* সাপোর্ট বাটন সেকশন */
+        .support-container { text-align: center; margin: 25px 0 35px 0; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e1e4e8; }
+        .sms-service-btn { background: var(--purple); color: white; border: none; padding: 12px 25px; font-size: 16px; font-weight: bold; border-radius: 25px; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .sms-service-btn:hover { background: #59359a; transform: translateY(-2px); }
+        
+        /* কাস্টমার সার্ভিস রিপোর্ট ফর্ম */
+        .report-panel { display: none; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 4px solid var(--danger); animation: fadeIn 0.5s ease; margin-bottom: 30px; }
+        .report-submit-btn { width: 100%; padding: 14px; background: var(--dark); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .report-submit-btn:hover { background: #000; }
+
+        /* WhatsApp ফ্লোটিং বাটন */
+        .whatsapp-float { position: fixed; bottom: 25px; right: 25px; background-color: var(--whatsapp-color); color: #fff; width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 9999; text-decoration: none; transition: transform 0.2s; }
+        .whatsapp-float:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ডলার ও কয়েন এক্সচেঞ্জ মার্কেটিং প্ল্যাটফর্ম</h1>
+    <p>নিরাপদে অ্যাপের ডলার সেল করুন এবং বিকাশ/নগদ/বাইনান্সে টাকা নিন</p>
+</header>
+
+<div class="container">
+    
+    <div class="search-container">
+        <input type="text" id="searchBox" class="search-box" placeholder="আপনার অ্যাপ, ওয়ালেট বা পেমেন্ট মেথড সার্চ করুন (যেমন: Bigo, Binance, bKash)..." onkeyup="filterItems()">
+    </div>
+
+    <h2>১. অ্যাপস নির্বাচন করুন (ডলার/কয়েন বিক্রির জন্য)</h2>
+    <div class="grid" id="appsGrid">
+        <div class="card" onclick="selectApp('BuzzCast', this)" data-name="buzzcast">
+            <img src="buzzcast_logo.png" alt="BuzzCast" onerror="this.src='https://img.icons8.com/fluid/96/b-letter.png'">
+            <p>BuzzCast</p>
+        </div>
+        <div class="card" onclick="selectApp('Bigo Live', this)" data-name="bigo live">
+            <img src="bigo_logo.png" alt="Bigo Live" onerror="this.src='https://img.icons8.com/fluid/96/v-letter.png'">
+            <p>Bigo Live</p>
+        </div>
+        <div class="card" onclick="selectApp('TikTok Diamond', this)" data-name="tiktok diamond">
+            <img src="tiktok_logo.png" alt="TikTok" onerror="this.src='https://img.icons8.com/fluid/96/t-letter.png'">
+            <p>TikTok Coins</p>
+        </div>
+        <div class="card" onclick="selectApp('Likee', this)" data-name="likee">
+            <img src="https://img.icons8.com/fluid/96/l-letter.png" alt="Likee">
+            <p>Likee Diamonds</p>
+        </div>
+        <div class="card" onclick="selectApp('Chammet', this)" data-name="chammet">
+            <img src="211.jpg" alt="Chammet" onerror="this.src='https://img.icons8.com/fluid/96/c-letter.png'">
+            <p>Chammet</p>
+        </div>
+        <div class="card" onclick="selectApp('LivChat', this)" data-name="livchat">
+            <img src="210.jpg" alt="LivChat" onerror="this.src='https://img.icons8.com/fluid/96/m-letter.png'">
+            <p>LivChat</p>
+        </div>
+        <div class="card" onclick="selectApp('Tiya Live', this)" data-name="tiya live">
+            <img src="209.jpg" alt="Tiya Live" onerror="this.src='https://img.icons8.com/fluid/96/x-letter.png'">
+            <p>Tiya Live</p>
+        </div>
+    </div>
+
+    <h2>২. ওয়ালেট টু ওয়ালেট এক্সেস (সরাসরি ডলার কেনা/বেচা)</h2>
+    <div class="wallet-grid" id="walletGrid">
+        <div class="wallet-card" onclick="selectWallet('Binance to Local', this)" data-name="binance to bkash nagad rocket">
+            <div class="wallet-icon-box"><i class="fa-solid fa-money-bill-transfer"></i></div>
+            <div class="wallet-info">
+                <h4>Binance ➔ bKash/Nagad</h4>
+                <p>ডলার সেল (রেট: ১২০ টাকা)</p>
+            </div>
+        </div>
+        <div class="wallet-card" onclick="selectWallet('Local to Binance', this)" data-name="bkash nagad to binance">
+            <div class="wallet-icon-box"><i class="fa-solid fa-cart-shopping"></i></div>
+            <div class="wallet-info">
+                <h4>bKash/Nagad ➔ Binance</h4>
+                <p>ডলার বাই (রেট: ১৩০ টাকা)</p>
+            </div>
+        </div>
+        <div class="wallet-card" onclick="selectWallet('UPI to Local', this)" data-name="upi to bkash nagad">
+            <div class="wallet-icon-box"><i class="fa-solid fa-globe"></i></div>
+            <div class="wallet-info">
+                <h4>UPI ➔ bKash</h4>
+                <p>ইউপিআই এক্সচেঞ্জ (রেট: ১২০ টাকা)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="support-container">
+        <h3 style="margin-top:0; font-size:16px; color:#555;">আপনার কোনো পেমেন্ট সমস্যা বা অভিযোগ আছে?</h3>
+        <button class="sms-service-btn" onclick="toggleReportForm()">
+            <i class="fa-solid fa-envelope-open-text"></i> কাস্টমার এসএমএস সার্ভিস (রিপোর্ট করুন)
+        </button>
+    </div>
+
+    <div class="report-panel" id="reportPanel">
+        <h2 style="border-left-color: var(--danger);"><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> রিপোর্টের বিবরণ দিন</h2>
+        <form id="customerReportForm" onsubmit="handleReportSubmit(event)">
+            <input type="hidden" name="_subject" value="New Customer Support Report">
+            
+            <div class="form-group">
+                <label>১. সমস্যার ধরন নির্বাচন করুন:</label>
+                <select name="Problem Type" id="reportProblemType" required>
+                    <option value="" disabled selected>নির্বাচন করুন</option>
+                    <option value="ডলার দিয়েছি টাকা পাইনি">ডলার উত্তোলন করেছি, কিন্তু টাকা পাইনি</option>
+                    <option value="ডলার উইথড্র সমস্যা">ডলার উত্তোলন করতে পারছি না</option>
+                    <option value="বিকাশ/নগদ অ্যাকাউন্ট সমস্যা">বিকাশ/নগদে টাকা আসছে না</option>
+                    <option value="অন্যান্য টেকনিক্যাল সমস্যা">অন্যান্য টেকনিক্যাল সমস্যা</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="reportWhatsapp">২. আপনার সচল WhatsApp নম্বর:</label>
+                <input type="text" name="WhatsApp Number" id="reportWhatsapp" placeholder="উদা: 019XXXXXXXX" required>
+            </div>
+            <div class="form-group">
+                <label for="reportDetails">৩. বিস্তারিত সমস্যা (বাংলায় লিখুন):</label>
+                <textarea name="Problem Details" id="reportDetails" rows="4" placeholder="আপনার সমস্যাটি বিস্তারিত এখানে গুছিয়ে লিখুন..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label>৪. স্ক্রিনশট বা পেমেন্ট প্রুф আপলোড করুন:</label>
+                <div class="file-dropzone" onclick="document.getElementById('reportScreenshot').click()">
+                    <span class="file-label" id="reportDropzoneText">📁 এখানে ক্লিক করে স্ক্রিনশট দিন</span>
+                    <input type="file" name="Screenshot Proof" id="reportScreenshot" accept="image/*" onchange="previewReportFile()">
+                    <img id="reportPreview" class="preview-img" alt="Report Preview">
+                </div>
+            </div>
+            <button type="submit" class="report-submit-btn">রিপোর্ট সাবমিট করুন</button>
+        </form>
+        <div class="success-alert" id="reportSuccessMessage" style="background:#f8d7da; color:#721c24;">
+            আপনার রিপোর্টটি সফলভাবে কাস্টমার সার্ভিসে জমা হয়েছে। খুব শীঘ্রই আপনার দেওয়া হোয়াটসঅ্যাপ নম্বরে যোগাযোগ করা হবে।
+        </div>
+    </div>
+
+    <div class="exchange-form" id="exchangeForm">
+        
+        <div class="rate-notice-box" id="buzzcastNotice">
+            <h4><i class="fa-solid fa-bullhorn"></i> BuzzCast উইথড্র ও রেট চার্ট নোটিশ</h4>
+            <p style="margin: 5px 0; font-weight: 600; color: #c10000;">⚠️ মিনিমাম উইথড্র: ১ ডলার থেকে ১০০ ডলার পর্যন্ত উত্তোলন করতে পারবেন।</p>
+            <p style="margin: 5px 0; font-weight: 600; color: #218838;">💰 কয়েন এক্সচেঞ্জ রেট: সর্বনিম্ন ২০০ কয়েনে ১ ডলার উইথড্র।</p>
+            
+            <table class="rate-table">
+                <thead>
+                    <tr>
+                        <th>ডলারের পরিমাণ (উত্তোলন)</th>
+                        <th>প্রতি ডলারের রেট</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>১ ডলার থেকে ১০ ডলার পর্যন্ত</td>
+                        <td><strong>১১০ টাকা</strong> / প্রতি ডলার</td>
+                    </tr>
+                    <tr>
+                        <td>১০ ডলার থেকে ২৫ ডলার পর্যন্ত</td>
+                        <td><strong>১১৫ টাকা</strong> / প্রতি ডলার</td>
+                    </tr>
+                    <tr>
+                        <td>২৫ ডলার থেকে ৫০ ডলার পর্যন্ত</td>
+                        <td><strong>১২০ টাকা</strong> / প্রতি ডলার</td>
+                    </tr>
+                    <tr>
+                        <td>৫০ ডলার থেকে ১০০ ডলার পর্যন্ত</td>
+                        <td><strong>১২৫ টাকা</strong> / প্রতি ডলার</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="admin-account-info" id="adminAccountBox">
+            <h4 id="adminAccountTitle">আমাদের পেমেন্ট অ্যাড্রেস:</h4>
+            <div class="account-no" id="adminAccountNo">01832240830</div>
+            <p style="margin: 5px 0 0 0; font-size: 13px; color: #555;">⚠️ এই অ্যাড্রেস/নম্বরে পেমেন্ট সফলভাবে সম্পন্ন করে নিচের ফর্মে স্ক্রিনশট সাবমিট করুন।</p>
+        </div>
+
+        <h2 id="formTitle">এক্সচেঞ্জ ফর্ম</h2>
+        
+        <form id="mainForm" onsubmit="handleSubmit(event)">
+            <input type="hidden" name="_subject" id="formSubject" value="New Exchange Request">
+            <input type="hidden" name="Selected App/Platform" id="hiddenAppName" value="">
+            <input type="hidden" name="Exchange Mode" id="hiddenWalletMode" value="">
+
+            <div class="form-group" id="paymentMethodGroup">
+                <label id="paymentMethodLabel">২. কিসের মাধ্যমে টাকা নিতে চান? (উইথড্র মেথড)</label>
+                <select name="Payment Method" id="paymentMethod" onchange="updateAdminWalletDisplay()" required>
+                    <option value="" disabled selected>মেথড সিলেক্ট করুন</option>
+                    <option value="bKash">bKash (বিকাশ)</option>
+                    <option value="Nagad">Nagad (নগদ)</option>
+                    <option value="Rocket">Rocket (রকেট)</option>
+                    <option value="Binance">Binance (বাইনান্স USDT)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label id="amountLabel" for="amount">৩. কত ডলার বিক্রি করতে চান?</label>
+                <input type="number" name="Amount" id="amount" placeholder="পরিমাণ লিখুন (যেমন: 10)" min="1" oninput="calculateLiveRate()" required>
+                <div class="live-calc-box" id="liveCalcBox">আপনি মোট পাবেন: ০ টাকা</div>
+            </div>
+
+            <div class="form-group">
+                <label id="accountNoLabel" for="accountNo">৪. আপনার পেমেন্ট অ্যাকাউন্ট নাম্বার (বিকাশ/নগদ/বাইনান্স ID)</label>
+                <input type="text" name="Customer Account No/ID" id="accountNo" placeholder="আপনার নাম্বার বা আইডিটি লিখুন" required>
+            </div>
+
+            <div class="form-group">
+                <label id="screenshotLabel">৫. আপনি যে আমাদের অ্যাপে/ওয়ালেটে ডলার/টাকা পাঠিয়েছেন, তার স্ক্রিনশট দিন:</label>
+                <div class="file-dropzone" onclick="document.getElementById('screenshot').click()">
+                    <span class="file-label" id="dropzoneText">📁 এখানে ক্লিক করে স্ক্রিনশট আপলোড করুন</span>
+                    <input type="file" name="Payment Screenshot" id="screenshot" accept="image/*" required onchange="previewFile()">
+                    <img id="preview" class="preview-img" alt="Screenshot Preview">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">কনফার্ম এক্সচেঞ্জ রিকোয়েস্ট</button>
+        </form>
+        
+        <div class="success-alert" id="successMessage">
+            আপনার রিকোয়েস্টটি সফলভাবে আমাদের কাছে জমা হয়েছে! আমরা স্ক্রিনশটটি যাচাই করে ৫-১০ মিনিটের মধ্যে আপনার কাঙ্ক্ষিত অ্যাকাউন্টে পেমেন্ট কমপ্লিট করে দিচ্ছি।
+        </div>
+    </div>
+
+</div>
+
+<a href="https://wa.me/8801992713165" class="whatsapp-float" target="_blank" title="হোয়াটসঅ্যাপে যোগাযোগ করুন">
+    <i class="fa-brands fa-whatsapp"></i>
+</a>
+
+<script>
+    // ⚠️ আপনার Formspree থেকে পাওয়া সম্পূর্ণ লিংকটি নিচের ডাবল কোটেশনের (" ") ভেতর বসিয়ে দিন।
+    const FORMSPREE_URL = "YOUR_FORMSPREE_ENDPOINT_URL";
+
+    let selectedAppName = "";
+    let selectedWalletMode = ""; 
+
+    function selectApp(appName, element) {
+        document.querySelectorAll('.card, .wallet-card').forEach(c => c.classList.remove('active'));
+        element.classList.add('active');
+        
+        selectedAppName = appName;
+        selectedWalletMode = "app";
+        
+        // হিডেন ইনপুটে ডেটা সেট করা যাতে Formspree-তে নামগুলো স্পষ্ট যায়
+        document.getElementById('hiddenAppName').value = appName;
+        document.getElementById('hiddenWalletMode').value = "App Dollar Exchange";
+        document.getElementById('formSubject').value = "Exchange Request for " + appName;
+
+        document.getElementById('mainForm').style.display = 'block';
+        document.getElementById('successMessage').style.display = 'none';
+        document.getElementById('exchangeForm').style.display = 'block';
+        document.getElementById('formTitle').innerText = selectedAppName + " - ডলার এক্সচেঞ্জ করুন";
+        
+        document.getElementById('paymentMethodGroup').style.display = 'block';
+        document.getElementById('paymentMethod').required = true;
+        document.getElementById('amountLabel').innerText = "৩. কত ডলার বা কয়েন বিক্রি করতে চান?";
+        document.getElementById('accountNoLabel').innerText = "৪. আপনার পেমেন্ট অ্যাকাউন্ট নাম্বার (বিকাশ/নগদ/বাইনান্স ID)";
+        document.getElementById('screenshotLabel').innerText = "৫. আপনি যে আমাদের অ্যাপে ডলার পাঠিয়েছেন, তার স্ক্রিনশট দিন:";
+        document.getElementById('submitBtn').innerText = "কনফার্ম এক্সচেঞ্জ রিকোয়েস্ট";
+        
+        document.getElementById('adminAccountBox').style.display = 'none';
+        document.getElementById('liveCalcBox').style.display = 'none';
+        document.getElementById('amount').value = '';
+        
+        if(appName === 'BuzzCast') {
+            document.getElementById('buzzcastNotice').style.display = 'block';
+        } else {
+            document.getElementById('buzzcastNotice').style.display = 'none';
+        }
+        
+        document.getElementById('reportPanel').style.display = 'none';
+        document.getElementById('exchangeForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function selectWallet(mode, element) {
+        document.querySelectorAll('.card, .wallet-card').forEach(c => c.classList.remove('active'));
+        element.classList.add('active');
+        
+        document.getElementById('buzzcastNotice').style.display = 'none';
+        document.getElementById('reportPanel').style.display = 'none';
+        document.getElementById('mainForm').style.display = 'block';
+        document.getElementById('successMessage').style.display = 'none';
+        document.getElementById('exchangeForm').style.display = 'block';
+        document.getElementById('amount').value = '';
+        document.getElementById('liveCalcBox').style.display = 'none';
+        
+        var adminBox = document.getElementById('adminAccountBox');
+        var adminTitle = document.getElementById('adminAccountTitle');
+        var adminNo = document.getElementById('adminAccountNo');
+
+        document.getElementById('hiddenAppName').value = mode;
+        document.getElementById('hiddenWalletMode').value = "Wallet to Wallet";
+        document.getElementById('formSubject').value = "Wallet Exchange: " + mode;
+
+        if(mode === 'Binance to Local') {
+            selectedWalletMode = 'binance_to_local';
+            document.getElementById('formTitle').innerText = "Binance থেকে bKash/Nagad এক্সচেঞ্জ";
+            
+            adminBox.style.display = 'block';
+            adminTitle.innerText = "আমাদের Binance ID (Pay ID):";
+            adminNo.innerText = "14169596";
+            
+            document.getElementById('paymentMethodGroup').style.display = 'block';
+            document.getElementById('paymentMethodLabel').innerText = "২. কিসের মাধ্যমে টাকা নিতে চান?";
+            document.getElementById('amountLabel').innerText = "৩. কত ডলার (USDT) সেল করতে চান?";
+            document.getElementById('accountNoLabel').innerText = "৪. আপনার পার্সোনাল বিকাশ/নগদ নম্বর দিন:";
+            document.getElementById('screenshotLabel').innerText = "৫. বাইনান্স পেমেন্ট সফল হওয়ার পর স্ক্রিনশট দিন:";
+            document.getElementById('submitBtn').innerText = "ডলার সেল রিকোয়েস্ট করুন";
+
+        } else if(mode === 'Local to Binance') {
+            selectedWalletMode = 'local_to_binance';
+            document.getElementById('formTitle').innerText = "bKash/Nagad থেকে Binance (ডলার কিনুন)";
+            
+            document.getElementById('paymentMethodGroup').style.display = 'block';
+            document.getElementById('paymentMethodLabel').innerText = "২. কিসের মাধ্যমে আমাদের টাকা পাঠিয়েছেন?";
+            document.getElementById('amountLabel').innerText = "৩. কত ডলার (USDT) কিনতে চান?";
+            document.getElementById('accountNoLabel').innerText = "৪. আপনার Binance ID (যেখানে ডলার পাঠানো হবে):";
+            document.getElementById('screenshotLabel').innerText = "৫. বিকাশ/নগদে টাকা পাঠানোর সফল স্ক্রিনশট দিন:";
+            document.getElementById('submitBtn').innerText = "ডলার ক্রয়ের রিকোয়েস্ট করুন";
+            
+            updateAdminWalletDisplay(); 
+
+        } else if(mode === 'UPI to Local') {
+            selectedWalletMode = 'upi_to_local';
+            document.getElementById('formTitle').innerText = "UPI থেকে bKash এক্সচেঞ্জ";
+            
+            adminBox.style.display = 'block';
+            adminTitle.innerText = "আমাদের UPI ID:";
+            adminNo.innerText = "ROCKY018322408@gmail.com";
+            
+            document.getElementById('paymentMethodGroup').style.display = 'none';
+            document.getElementById('paymentMethod').required = false;
+            
+            document.getElementById('amountLabel').innerText = "২. কত ডলার (UPI) সেল করতে চান?";
+            document.getElementById('accountNoLabel').innerText = "৩. আপনার বিকাশ পার্সোনাল নম্বর লিখুন:";
+            document.getElementById('screenshotLabel').innerText = "৪. UPI পেমেন্ট সাকসেস স্ক্রিনশট দিন:";
+            document.getElementById('submitBtn').innerText = "UPI এক্সচেঞ্জ রিকোয়েস্ট করুন";
+        }
+
+        document.getElementById('exchangeForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function updateAdminWalletDisplay() {
+        if(selectedWalletMode === 'local_to_binance') {
+            var method = document.getElementById('paymentMethod').value;
+            var adminBox = document.getElementById('adminAccountBox');
+            var adminTitle = document.getElementById('adminAccountTitle');
+            var adminNo = document.getElementById('adminAccountNo');
+            
+            adminBox.style.display = 'block';
+            if(method === 'Nagad') {
+                adminTitle.innerText = "আমাদের নগদ (Nagad) নাম্বার:";
+                adminNo.innerText = "01746139999"; // ১১ ডিজিটের সঠিক নাম্বার এখানে বসাবেন
+            } else {
+                adminTitle.innerText = "আমাদের বিকাশ (bKash) নাম্বার:";
+                adminNo.innerText = "01832240830";
+            }
+        }
+        calculateLiveRate();
+    }
+
+    function calculateLiveRate() {
+        var amount = parseFloat(document.getElementById('amount').value);
+        var calcBox = document.getElementById('liveCalcBox');
+        
+        if (isNaN(amount) || amount <= 0) {
+            calcBox.style.display = 'none';
+            return;
+        }
+
+        calcBox.style.display = 'block';
+        let total = 0;
+
+        if (selectedWalletMode === 'binance_to_local') {
+            let baseAmount = amount * 120;
+            let cost = 0;
+            if (amount <= 10) {
+                cost = 7; 
+            } else if (amount > 10 && amount <= 25) {
+                cost = 50; 
+            } else if (amount > 25 && amount <= 40) {
+                cost = 100; 
+            } else {
+                cost = 150; 
+            }
+            total = baseAmount - cost;
+            calcBox.innerHTML = "💰 রেট: ১২০ টাকা | খরচ কাটা হয়েছে: " + cost + " টাকা <br>➔ আপনি নেট পাবেন: " + total + " টাকা";
+            
+        } else if (selectedWalletMode === 'local_to_binance') {
+            total = amount * 130;
+            calcBox.innerHTML = "💸 প্রতি ডলার ১৩০ টাকা রেটে <br>➔ আপনাকে আমাদের পাঠাতে হবে: " + total + " টাকা";
+            
+        } else if (selectedWalletMode === 'upi_to_local') {
+            total = amount * 120;
+            calcBox.innerHTML = "💰 UPI স্পেশাল রেট ১২০ টাকা <br>➔ আপনি সর্বমোট পাবেন: " + total + " টাকা";
+        } else {
+            total = amount * 110;
+            calcBox.innerHTML = "➔ আনুমানিক হিসাব: " + total + " টাকা (অ্যাপস ভেদে রেট পরিবর্তনশীল)";
+        }
+    }
+
+    function filterItems() {
+        let input = document.getElementById('searchBox').value.toLowerCase();
+        let cards = document.querySelectorAll('.card');
+        let wCards = document.querySelectorAll('.wallet-card');
+        
+        cards.forEach(card => {
+            let name = card.getAttribute('data-name');
+            card.style.display = name.includes(input) ? "block" : "none";
+        });
+
+        wCards.forEach(wCard => {
+            let name = wCard.getAttribute('data-name');
+            wCard.style.display = name.includes(input) ? "flex" : "none";
+        });
+    }
+
+    function previewFile() {
+        const preview = document.getElementById('preview');
+        const file = document.getElementById('screenshot').files[0];
+        const text = document.getElementById('dropzoneText');
+        const reader = new FileReader();
+
+        reader.addEventListener("load", function () {
+            preview.src = reader.result;
+            preview.style.display = "block";
+            text.style.display = "none";
+        }, false);
+
+        if (file) {
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // AJAX এর মাধ্যমে Formspree-তে এক্সচেঞ্জ ডেটা পাঠানোর হ্যান্ডলার
+    function handleSubmit(event) {
+        event.preventDefault();
+        
+        if (FORMSPREE_URL === "YOUR_FORMSPREE_ENDPOINT_URL") {
+            alert("দয়া করে জাভাস্ক্রিপ্ট কোডের শুরুর দিকে FORMSPREE_URL এর জায়গায় আপনার আসল লিংকটি বসান।");
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.innerText = "প্রসেসিং হচ্ছে...";
+        btn.disabled = true;
+
+        const formData = new FormData(document.getElementById('mainForm'));
+
+        fetch(FORMSPREE_URL, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                document.getElementById('mainForm').style.display = 'none';
+                document.getElementById('buzzcastNotice').style.display = 'none';
+                document.getElementById('adminAccountBox').style.display = 'none';
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('mainForm').reset();
+                document.getElementById('preview').style.display = 'none';
+                document.getElementById('dropzoneText').style.display = 'block';
+            } else {
+                alert("দুঃখিত, কোনো সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+            }
+        })
+        .catch(error => {
+            alert("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।");
+        })
+        .finally(() => {
+            btn.innerText = "কনফার্ম এক্সচেঞ্জ রিকোয়েস্ট";
+            btn.disabled = false;
+        });
+    }
+
+    function toggleReportForm() {
+        var panel = document.getElementById('reportPanel');
+        if (panel.style.display === 'block') {
+            panel.style.display = 'none';
+        } else {
+            panel.style.display = 'block';
+            document.getElementById('exchangeForm').style.display = 'none';
+            panel.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function previewReportFile() {
+        const preview = document.getElementById('reportPreview');
+        const file = document.getElementById('reportScreenshot').files[0];
+        const text = document.getElementById('reportDropzoneText');
+        const reader = new FileReader();
+
+        reader.addEventListener("load", function () {
+            preview.src = reader.result;
+            preview.style.display = "block";
+            text.style.display = "none";
+        }, false);
+
+        if (file) {
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // AJAX এর মাধ্যমে Formspree-তে সাপোর্ট রিপোর্ট পাঠানোর হ্যান্ডলার
+    function handleReportSubmit(event) {
+        event.preventDefault();
+
+        if (FORMSPREE_URL === "YOUR_FORMSPREE_ENDPOINT_URL") {
+            alert("দয়া করে জাভাস্ক্রিপ্ট কোডের শুরুর দিকে FORMSPREE_URL এর জায়গায় আপনার আসল লিংকটি বসান।");
+            return;
+        }
+
+        const btn = document.querySelector('.report-submit-btn');
+        btn.innerText = "সাবমিট হচ্ছে...";
+        btn.disabled = true;
+
+        const formData = new FormData(document.getElementById('customerReportForm'));
+
+        fetch(FORMSPREE_URL, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                document.getElementById('customerReportForm').style.display = 'none';
+                document.getElementById('reportSuccessMessage').style.display = 'block';
+                document.getElementById('customerReportForm').reset();
+                document.getElementById('reportPreview').style.display = 'none';
+                document.getElementById('reportDropzoneText').style.display = 'block';
+            } else {
+                alert("রিপোর্ট সাবমিট করা যায়নি। আবার চেষ্টা করুন।");
+            }
+        })
+        .catch(error => {
+            alert("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।");
+        })
+        .finally(() => {
+            btn.innerText = "রিপোর্ট সাবমিট করুন";
+            btn.disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
